@@ -1,0 +1,45 @@
+# Local stack: API + PostgreSQL.
+# Secrets come from the host .env file, never from the image.
+# Start (when Docker/WSL works): docker compose up --build
+#
+# Required in .env:
+#   POSTGRES_PASSWORD=...
+#   AUDIT_HMAC_KEY=...
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: medshield
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: medshield
+    volumes:
+      - medshield_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medshield -d medshield"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Not published to the host on purpose. Only the api service can reach it.
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: development
+      LOG_LEVEL: INFO
+      LLM_PROVIDER: mock
+      DATABASE_URL: postgresql+asyncpg://medshield:${POSTGRES_PASSWORD}@db:5432/medshield
+      AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:?Set AUDIT_HMAC_KEY in .env}
+      AUDIT_HMAC_KEY_VERSION: ${AUDIT_HMAC_KEY_VERSION:-v1}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-6-luna}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+
+volumes:
+  medshield_pg:

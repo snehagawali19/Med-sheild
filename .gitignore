@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local interview notes / editor state
+INTERVIEW.md
+.cursor/
+
+# Local SQLite database
+*.db
+
+# Evaluation outputs
+evals/results/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

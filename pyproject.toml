@@ -1,0 +1,51 @@
+[project]
+name = "medshield"
+version = "0.1.0"
+description = "PII/PHI redaction and audit gateway that sits in front of LLM APIs."
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "snehagawali19", email = "snehagawali19@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "asyncpg>=0.30",
+    "en-core-web-sm",
+    "fastapi>=0.162.0",
+    "httpx>=0.28.1",
+    "presidio-analyzer>=2.2.364",
+    "pydantic-settings>=2.16.1",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.17.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.uv]
+# preshed 3.0.14 (released 2026-10-24) crashes spaCy's tokenizer on Windows with
+# "OverflowError: Python int too large to convert to C ssize_t" (explosion/spaCy#14058).
+# Re-test `spacy.load("en_core_web_sm")` before lifting this pin.
+constraint-dependencies = ["preshed<3.0.14"]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }

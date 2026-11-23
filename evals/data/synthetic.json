@@ -1,0 +1,421 @@
+{
+  "version": 1,
+  "matching_rule": "strict_span",
+  "matching_rule_description": "A predicted finding is a true positive only when entity_type, start, and end match a gold span exactly. Duplicate identical spans match one-to-one. Type mismatches and off-by-one offsets count as FP+FN.",
+  "examples": [
+    {
+      "id": "person-001",
+      "category": "person",
+      "text": "Please summarise the notes for Sarah Johnson.",
+      "entities": [
+        {
+          "entity_type": "PERSON",
+          "start": 31,
+          "end": 44,
+          "text": "Sarah Johnson"
+        }
+      ]
+    },
+    {
+      "id": "person-002",
+      "category": "person",
+      "text": "Jordan Example asked the clinic about fasting labs.",
+      "entities": [
+        {
+          "entity_type": "PERSON",
+          "start": 0,
+          "end": 14,
+          "text": "Jordan Example"
+        }
+      ]
+    },
+    {
+      "id": "person-003",
+      "category": "person",
+      "text": "Priya Nair and Alex Rivera share a follow-up slot.",
+      "entities": [
+        {
+          "entity_type": "PERSON",
+          "start": 0,
+          "end": 10,
+          "text": "Priya Nair"
+        },
+        {
+          "entity_type": "PERSON",
+          "start": 15,
+          "end": 26,
+          "text": "Alex Rivera"
+        }
+      ]
+    },
+    {
+      "id": "person-004",
+      "category": "repeated",
+      "text": "Sarah Johnson called again. Please call Sarah Johnson back.",
+      "entities": [
+        {
+          "entity_type": "PERSON",
+          "start": 0,
+          "end": 13,
+          "text": "Sarah Johnson"
+        },
+        {
+          "entity_type": "PERSON",
+          "start": 40,
+          "end": 53,
+          "text": "Sarah Johnson"
+        }
+      ]
+    },
+    {
+      "id": "email-001",
+      "category": "email",
+      "text": "Contact her at sarah.j@example.com today.",
+      "entities": [
+        {
+          "entity_type": "EMAIL_ADDRESS",
+          "start": 15,
+          "end": 34,
+          "text": "sarah.j@example.com"
+        }
+      ]
+    },
+    {
+      "id": "email-002",
+      "category": "email",
+      "text": "Send the summary to jordan.example@example.org and keep a copy.",
+      "entities": [
+        {
+          "entity_type": "EMAIL_ADDRESS",
+          "start": 20,
+          "end": 46,
+          "text": "jordan.example@example.org"
+        }
+      ]
+    },
+    {
+      "id": "phone-001",
+      "category": "phone",
+      "text": "Call the patient on (415) 555-0132.",
+      "entities": [
+        {
+          "entity_type": "PHONE_NUMBER",
+          "start": 20,
+          "end": 34,
+          "text": "(415) 555-0132"
+        }
+      ]
+    },
+    {
+      "id": "phone-002",
+      "category": "phone",
+      "text": "Backup number is +1 212-555-0199 if the clinic line fails.",
+      "entities": [
+        {
+          "entity_type": "PHONE_NUMBER",
+          "start": 17,
+          "end": 32,
+          "text": "+1 212-555-0199"
+        }
+      ]
+    },
+    {
+      "id": "mrn-001",
+      "category": "mrn",
+      "text": "Medical record MRN MR-583921 was updated.",
+      "entities": [
+        {
+          "entity_type": "MEDICAL_RECORD_NUMBER",
+          "start": 19,
+          "end": 28,
+          "text": "MR-583921"
+        }
+      ]
+    },
+    {
+      "id": "mrn-002",
+      "category": "mrn",
+      "text": "Reference MR-104422 in the discharge packet.",
+      "entities": [
+        {
+          "entity_type": "MEDICAL_RECORD_NUMBER",
+          "start": 10,
+          "end": 19,
+          "text": "MR-104422"
+        }
+      ]
+    },
+    {
+      "id": "mrn-003",
+      "category": "repeated",
+      "text": "MR-583921 was merged into MR-583921 and MR-104422.",
+      "entities": [
+        {
+          "entity_type": "MEDICAL_RECORD_NUMBER",
+          "start": 0,
+          "end": 9,
+          "text": "MR-583921"
+        },
+        {
+          "entity_type": "MEDICAL_RECORD_NUMBER",
+          "start": 26,
+          "end": 35,
+          "text": "MR-583921"
+        },
+        {
+          "entity_type": "MEDICAL_RECORD_NUMBER",
+          "start": 40,
+          "end": 49,
+          "text": "MR-104422"
+        }
+      ]
+    },
+    {
+      "id": "patient-001",
+      "category": "patient_id",
+      "text": "Patient ID PT-20481937 was admitted.",
+      "entities": [
+        {
+          "entity_type": "PATIENT_ID",
+          "start": 11,
+          "end": 22,
+          "text": "PT-20481937"
+        }
+      ]
+    },
+    {
+      "id": "patient-002",
+      "category": "patient_id",
+      "text": "Chart PT-10000001 is ready for review.",
+      "entities": [
+        {
+          "entity_type": "PATIENT_ID",
+          "start": 6,
+          "end": 17,
+          "text": "PT-10000001"
+        }
+      ]
+    },
+    {
+      "id": "mixed-001",
+      "category": "mixed",
+      "text": "Sarah Johnson, email sarah.j@example.com, MRN MR-583921, patient PT-20481937.",
+      "entities": [
+        {
+          "entity_type": "PERSON",
+          "start": 0,
+          "end": 13,
+          "text": "Sarah Johnson"
+        },
+        {
+          "entity_type": "EMAIL_ADDRESS",
+          "start": 21,
+          "end": 40,
+          "text": "sarah.j@example.com"
+        },
+        {
+          "entity_type": "MEDICAL_RECORD_NUMBER",
+          "start": 46,
+          "end": 55,
+          "text": "MR-583921"
+        },
+        {
+          "entity_type": "PATIENT_ID",
+          "start": 65,
+          "end": 76,
+          "text": "PT-20481937"
+        }
+      ]
+    },
+    {
+      "id": "mixed-002",
+      "category": "mixed",
+      "text": "Jordan Example (jordan.example@example.org) called (415) 555-0132 about MR-221100.",
+      "entities": [
+        {
+          "entity_type": "PERSON",
+          "start": 0,
+          "end": 14,
+          "text": "Jordan Example"
+        },
+        {
+          "entity_type": "EMAIL_ADDRESS",
+          "start": 16,
+          "end": 42,
+          "text": "jordan.example@example.org"
+        },
+        {
+          "entity_type": "PHONE_NUMBER",
+          "start": 51,
+          "end": 65,
+          "text": "(415) 555-0132"
+        },
+        {
+          "entity_type": "MEDICAL_RECORD_NUMBER",
+          "start": 72,
+          "end": 81,
+          "text": "MR-221100"
+        }
+      ]
+    },
+    {
+      "id": "overlap-001",
+      "category": "overlap",
+      "text": "Email Sarah Johnson at sarah.johnson@example.com about the visit.",
+      "entities": [
+        {
+          "entity_type": "PERSON",
+          "start": 6,
+          "end": 19,
+          "text": "Sarah Johnson"
+        },
+        {
+          "entity_type": "EMAIL_ADDRESS",
+          "start": 23,
+          "end": 48,
+          "text": "sarah.johnson@example.com"
+        }
+      ]
+    },
+    {
+      "id": "overlap-002",
+      "category": "overlap",
+      "text": "Dr. Priya Nair signed the note for Priya Nair.",
+      "entities": [
+        {
+          "entity_type": "PERSON",
+          "start": 4,
+          "end": 14,
+          "text": "Priya Nair"
+        },
+        {
+          "entity_type": "PERSON",
+          "start": 35,
+          "end": 45,
+          "text": "Priya Nair"
+        }
+      ]
+    },
+    {
+      "id": "nopii-001",
+      "category": "no_pii",
+      "text": "The weather is mild and the clinic opens at nine.",
+      "entities": []
+    },
+    {
+      "id": "nopii-002",
+      "category": "no_pii",
+      "text": "Follow the buffer protocol at pH 7.4 and record the time.",
+      "entities": []
+    },
+    {
+      "id": "nopii-003",
+      "category": "no_pii",
+      "text": "The MRI suite is booked on Tuesday morning.",
+      "entities": []
+    },
+    {
+      "id": "hardneg-001",
+      "category": "hard_negative",
+      "text": "Order 583921 shipped on time.",
+      "entities": []
+    },
+    {
+      "id": "hardneg-002",
+      "category": "hard_negative",
+      "text": "Code MR-58392 is too short.",
+      "entities": []
+    },
+    {
+      "id": "hardneg-003",
+      "category": "hard_negative",
+      "text": "Code MR-5839210 is too long.",
+      "entities": []
+    },
+    {
+      "id": "hardneg-004",
+      "category": "hard_negative",
+      "text": "Serial XMR-583921 is a part number.",
+      "entities": []
+    },
+    {
+      "id": "hardneg-005",
+      "category": "hard_negative",
+      "text": "Ticket PT-2048193 is too short.",
+      "entities": []
+    },
+    {
+      "id": "hardneg-006",
+      "category": "hard_negative",
+      "text": "Invoice 20481937 has no patient prefix.",
+      "entities": []
+    },
+    {
+      "id": "hardneg-007",
+      "category": "hard_negative",
+      "text": "Please email us through the portal rather than a personal address.",
+      "entities": []
+    },
+    {
+      "id": "hardneg-008",
+      "category": "hard_negative",
+      "text": "Call the front desk during business hours.",
+      "entities": []
+    },
+    {
+      "id": "long-001",
+      "category": "mixed",
+      "text": "Discharge note for Alex Rivera, email alex.rivera@example.com, phone (415) 555-0132, MRN MR-909111, patient PT-88887777. Copy Sam Chen at sam.chen@example.org. Repeat MRN MR-909111.",
+      "entities": [
+        {
+          "entity_type": "PERSON",
+          "start": 19,
+          "end": 30,
+          "text": "Alex Rivera"
+        },
+        {
+          "entity_type": "EMAIL_ADDRESS",
+          "start": 38,
+          "end": 61,
+          "text": "alex.rivera@example.com"
+        },
+        {
+          "entity_type": "PHONE_NUMBER",
+          "start": 69,
+          "end": 83,
+          "text": "(415) 555-0132"
+        },
+        {
+          "entity_type": "MEDICAL_RECORD_NUMBER",
+          "start": 89,
+          "end": 98,
+          "text": "MR-909111"
+        },
+        {
+          "entity_type": "PATIENT_ID",
+          "start": 108,
+          "end": 119,
+          "text": "PT-88887777"
+        },
+        {
+          "entity_type": "PERSON",
+          "start": 126,
+          "end": 134,
+          "text": "Sam Chen"
+        },
+        {
+          "entity_type": "EMAIL_ADDRESS",
+          "start": 138,
+          "end": 158,
+          "text": "sam.chen@example.org"
+        },
+        {
+          "entity_type": "MEDICAL_RECORD_NUMBER",
+          "start": 171,
+          "end": 180,
+          "text": "MR-909111"
+        }
+      ]
+    }
+  ]
+}
