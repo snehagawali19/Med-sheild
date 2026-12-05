@@ -1,3 +1,6 @@
+# Build context is only what the image needs: lockfile + src.
+# Secrets, local DBs, tests, and the handbook stay on the host.
+
 .git
 .gitignore
 .venv
@@ -6,11 +9,15 @@
 __pycache__
 *.pyc
 .env
+.env.*
 *.db
 tests
 evals
 Agent.md
 agent.md
+INTERVIEW.md
 .cursor
 *.md
 !README.md
+LICENSE
+SECURITY.md

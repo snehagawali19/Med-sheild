@@ -52,6 +52,9 @@ class Counts:
 def match_strict(gold: list[Span], predicted: list[Span]) -> Counts:
     """True positive = same entity_type and exact [start, end).
 
+    Overlap-only matches are not TPs. That under-credits sloppy NER on
+    purpose: a missed or shifted PERSON span can still leak to the vendor.
+
     Duplicate identical spans are matched one-to-one, so two gold mentions of
     the same value need two matching predictions.
     """

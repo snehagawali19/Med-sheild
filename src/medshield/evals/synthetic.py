@@ -60,6 +60,12 @@ _RAW: list[tuple[str, str, str, list[tuple[str, str]]]] = [
         [("PHONE_NUMBER", "+1 212-555-0199")],
     ),
     (
+        "phone-003",
+        "phone",
+        "Reach them at 415-555-0148 after noon.",
+        [("PHONE_NUMBER", "415-555-0148")],
+    ),
+    (
         "mrn-001",
         "mrn",
         "Medical record MRN MR-583921 was updated.",
@@ -200,6 +206,18 @@ _RAW: list[tuple[str, str, str, list[tuple[str, str]]]] = [
             "Discharge note for Alex Rivera, email alex.rivera@example.com, "
             "phone (415) 555-0132, MRN MR-909111, patient PT-88887777. "
             "Copy Sam Chen at sam.chen@example.org. Repeat MRN MR-909111."
+        "hardneg-009",
+        "hard_negative",
+        "The lab uses MR spectroscopy, not a medical record number.",
+        [],
+    ),
+    (
+        "nopii-004",
+        "no_pii",
+        "Staff huddle is at eight; bring the checklist.",
+        [],
+    ),
+    (
         ),
         [
             ("PERSON", "Alex Rivera"),
@@ -251,7 +269,7 @@ def materialize_dataset() -> dict[str, Any]:
             "A predicted finding is a true positive only when entity_type, start, "
             "and end match a gold span exactly. Duplicate identical spans match "
             "one-to-one. Type mismatches and off-by-one offsets count as FP+FN."
-        ),
+        "version": 2,
         "examples": examples,
     }
 

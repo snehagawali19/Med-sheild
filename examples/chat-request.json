@@ -1,0 +1,9 @@
+{
+  "model": "gpt-6-luna",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Summarize the record for Sarah Johnson, email sarah@example.com, MRN MR-583921."
+    }
+  ]
+}

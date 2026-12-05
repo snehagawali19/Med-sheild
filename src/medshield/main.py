@@ -2,11 +2,13 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from medshield.api.middleware import register_middleware
 from medshield.api.routes import audit as audit_routes
 from medshield.api.routes import detect, health, proxy
 from medshield.api.routes import policies as policy_routes
+from medshield.api.routes import ui as ui_routes
 from medshield.core.config import Settings, get_settings
 from medshield.core.errors import DetectorUnavailableError, register_error_handlers
 from medshield.core.logging import configure_logging
@@ -101,6 +103,8 @@ def create_app(
     app.include_router(detect.router)
     app.include_router(audit_routes.router)
     app.include_router(policy_routes.router)
+    app.include_router(ui_routes.router)
+    app.mount("/ui", StaticFiles(directory=ui_routes.WEB_DIR), name="ui")
     return app
 
 

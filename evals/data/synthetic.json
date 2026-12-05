@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "matching_rule": "strict_span",
   "matching_rule_description": "A predicted finding is a true positive only when entity_type, start, and end match a gold span exactly. Duplicate identical spans match one-to-one. Type mismatches and off-by-one offsets count as FP+FN.",
   "examples": [
@@ -68,6 +68,19 @@
       ]
     },
     {
+      "id": "person-005",
+      "category": "person",
+      "text": "Maya Okonkwo requested a copy of the visit summary.",
+      "entities": [
+        {
+          "entity_type": "PERSON",
+          "start": 0,
+          "end": 12,
+          "text": "Maya Okonkwo"
+        }
+      ]
+    },
+    {
       "id": "email-001",
       "category": "email",
       "text": "Contact her at sarah.j@example.com today.",
@@ -116,6 +129,19 @@
           "start": 17,
           "end": 32,
           "text": "+1 212-555-0199"
+        }
+      ]
+    },
+    {
+      "id": "phone-003",
+      "category": "phone",
+      "text": "Reach them at 415-555-0148 after noon.",
+      "entities": [
+        {
+          "entity_type": "PHONE_NUMBER",
+          "start": 14,
+          "end": 26,
+          "text": "415-555-0148"
         }
       ]
     },
@@ -360,6 +386,18 @@
       "id": "hardneg-008",
       "category": "hard_negative",
       "text": "Call the front desk during business hours.",
+      "entities": []
+    },
+    {
+      "id": "hardneg-009",
+      "category": "hard_negative",
+      "text": "The lab uses MR spectroscopy, not a medical record number.",
+      "entities": []
+    },
+    {
+      "id": "nopii-004",
+      "category": "no_pii",
+      "text": "Staff huddle is at eight; bring the checklist.",
       "entities": []
     },
     {

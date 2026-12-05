@@ -4,7 +4,7 @@ import json
 
 from medshield.evals.metrics import Span, match_strict, per_entity_counts, quantile
 from medshield.evals.synthetic import gold_spans, materialize_dataset
-from medshield.scripts.evaluate import predicted_spans, write_dataset
+from medshield.scripts.evaluate import predicted_spans, render_markdown, write_dataset
 
 
 def test_perfect_match_is_one():
@@ -87,6 +87,9 @@ def test_dataset_gold_spans_match_surface_text():
         "patient_id",
         "no_pii",
         "hard_negative",
+        "overlap",
+        "mixed",
+        "repeated",
     } <= categories
     for example in dataset["examples"]:
         text = example["text"]
@@ -102,6 +105,65 @@ def test_write_dataset_round_trips(tmp_path):
     loaded = json.loads(path.read_text(encoding="utf-8"))
     assert loaded["matching_rule"] == "strict_span"
     assert loaded["examples"][0]["id"]
+
+
+def test_report_documents_strict_span_and_mock_latency():
+    markdown = render_markdown(
+        {
+            "metadata": {
+                "timestamp": "2026-01-01T00:00:00+00:00",
+                "python": "3.12.0",
+                "platform": "test",
+            },
+            "detection": {
+                "matching_rule_description": "strict span",
+                "example_count": 1,
+                "gold_spans": 1,
+                "predicted_spans": 1,
+                "overall": {
+                    "tp": 1,
+                    "fp": 0,
+                    "fn": 0,
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0,
+                },
+                "by_entity": {},
+                "mismatches": [],
+            },
+            "latency": {
+                "note": "mock only",
+                "warmup": 1,
+                "measured_runs": 1,
+                "detection_only": {
+                    "n": 1,
+                    "errors": 0,
+                    "median_ms": 1,
+                    "p95_ms": 1,
+                    "mean_ms": 1,
+                },
+                "direct_mock": {
+                    "n": 1,
+                    "errors": 0,
+                    "median_ms": 1,
+                    "p95_ms": 1,
+                    "mean_ms": 1,
+                },
+                "through_medshield": {
+                    "n": 1,
+                    "errors": 0,
+                    "median_ms": 2,
+                    "p95_ms": 2,
+                    "mean_ms": 2,
+                },
+                "gateway_minus_direct": {"median_ms": 1, "p95_ms": 1},
+                "entity_counts_on_dataset": {},
+            },
+        }
+    )
+    assert "strict span" in markdown
+    assert "mock only" in markdown
+    assert "uv run python -m medshield.scripts.evaluate" in markdown
 
 
 def test_predicted_spans_are_inside_the_text(detector):

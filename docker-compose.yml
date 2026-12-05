@@ -1,14 +1,17 @@
-# Local stack: API + PostgreSQL.
-# Secrets come from the host .env file, never from the image.
-# Start (when Docker/WSL works): docker compose up --build
+# Two processes, one network: API talks to Postgres as hostname `db`.
+# Secrets come from the host .env. They are never baked into the image.
 #
-# Required in .env:
-#   POSTGRES_PASSWORD=...
-#   AUDIT_HMAC_KEY=...
+#   cp .env.example .env   # set POSTGRES_PASSWORD and AUDIT_HMAC_KEY
+#   docker compose up --build
+#   docker compose exec api python -m medshield.scripts.seed_keys --name local-admin --role admin
+#
+# Schema: SQLAlchemy create_all on API startup (Alembic is out of scope).
+# Compose does not start Docker on machines that cannot run it; tests only parse these files.
 
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: medshield
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
@@ -20,10 +23,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-    # Not published to the host on purpose. Only the api service can reach it.
+    # No `ports:` — only the api service on this network can reach 5432.
 
   api:
     build: .
+    restart: unless-stopped
+    stop_grace_period: 20s
     depends_on:
       db:
         condition: service_healthy
@@ -33,6 +38,7 @@ services:
       APP_ENV: development
       LOG_LEVEL: INFO
       LLM_PROVIDER: mock
+      # `db` is Compose DNS. localhost inside this container is the API, not Postgres.
       DATABASE_URL: postgresql+asyncpg://medshield:${POSTGRES_PASSWORD}@db:5432/medshield
       AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:?Set AUDIT_HMAC_KEY in .env}
       AUDIT_HMAC_KEY_VERSION: ${AUDIT_HMAC_KEY_VERSION:-v1}

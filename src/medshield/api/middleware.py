@@ -42,6 +42,10 @@ def register_middleware(app: FastAPI, max_request_bytes: int) -> None:
 
         duration_ms = round((time.perf_counter() - start) * 1000, 2)
         response.headers["X-Request-ID"] = request_id
+        # Tokenize restores originals to the caller; do not let browsers or proxies cache them.
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
         logger.info(
             "request completed",
             extra={

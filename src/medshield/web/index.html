@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>MedShield console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true"></div>
+
+    <div id="gate" class="gate">
+      <div class="gate-card">
+        <p class="eyebrow">Local demo console</p>
+        <h1>MedShield</h1>
+        <p class="lede">
+          Paste a <code>msh_</code> API key from <code>seed_keys</code>. It stays in this tab
+          (sessionStorage) and is sent as <code>Authorization: Bearer</code>. Health checks need no
+          key.
+        </p>
+        <label class="field">
+          <span>API key</span>
+          <input
+            id="key-input"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="msh_…"
+          />
+        </label>
+        <p id="gate-error" class="banner banner-bad" hidden></p>
+        <button id="connect-btn" class="btn btn-primary" type="button">Connect</button>
+        <p class="hint">Admin keys unlock audit and policy. Service keys can still run the pipeline.</p>
+      </div>
+    </div>
+
+    <div id="shell" class="shell" hidden>
+      <aside class="rail">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M16 2.2 27 6.2v8.6c0 7.2-4.9 13.7-11 15.8C9.9 28.5 5 22 5 14.8V6.2L16 2.2z"
+            />
+            <path
+              fill="#0b1210"
+              d="M16 9.2c-2.8 1-4.6 2.9-4.6 6.2 0 2 .8 3.8 2.1 5.1L16 17.9l2.5 2.6c1.3-1.3 2.1-3.1 2.1-5.1 0-3.3-1.8-5.2-4.6-6.2z"
+            />
+          </svg>
+          <div>
+            <strong>MedShield</strong>
+            <span>console</span>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Console">
+          <button type="button" class="nav-btn is-active" data-view="work">Pipeline</button>
+          <button type="button" class="nav-btn" data-view="audit">Audit</button>
+          <button type="button" class="nav-btn" data-view="policy">Policy</button>
+          <button type="button" class="nav-btn" data-view="status">Status</button>
+        </nav>
+        <p class="rail-foot">Vendor leakage control. Not a HIPAA certification.</p>
+      </aside>
+
+      <div class="stage">
+        <header class="topbar">
+          <div class="leds" aria-live="polite">
+            <span id="ready-led" class="led">checking</span>
+            <span id="role-led" class="led led-muted">—</span>
+            <span id="req-led" class="led led-mono" title="Last request id">req —</span>
+          </div>
+          <div class="topbar-actions">
+            <span id="key-mask" class="key-mask"></span>
+            <button id="disconnect-btn" class="btn btn-ghost" type="button">Disconnect</button>
+          </div>
+        </header>
+
+        <main>
+          <section id="view-work" class="view" data-view-panel="work">
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Inspection</p>
+                <h2>What leaves, what returns</h2>
+              </div>
+              <label class="field field-inline">
+                <span>Sample</span>
+                <select id="sample-select">
+                  <option value="clinic">Clinic note</option>
+                  <option value="ids">IDs and phone</option>
+                  <option value="mix">Mixed entities</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <span>Clinical note (synthetic)</span>
+              <textarea id="note-input" rows="5" spellcheck="false"></textarea>
+            </label>
+            <div class="actions">
+              <button id="inspect-btn" class="btn btn-primary" type="button">Detect &amp; redact</button>
+              <button id="proxy-btn" class="btn btn-brass" type="button">Send through gateway</button>
+              <p id="work-error" class="banner banner-bad" hidden></p>
+            </div>
+            <div class="counts" id="entity-counts"></div>
+            <div class="triptych">
+              <article class="panel">
+                <header>
+                  <h3>Caller text</h3>
+                  <p>Detected spans on the original note.</p>
+                </header>
+                <div id="pane-original" class="specimen empty">Run detect to highlight spans.</div>
+              </article>
+              <article class="panel">
+                <header>
+                  <h3>Upstream sees</h3>
+                  <p>Placeholders and irreversible redactions.</p>
+                </header>
+                <div id="pane-upstream" class="specimen empty mono">What the model would receive.</div>
+              </article>
+              <article class="panel">
+                <header>
+                  <h3>Caller receives</h3>
+                  <p>Gateway completion after restore.</p>
+                </header>
+                <div id="pane-reply" class="specimen empty">Send through the gateway to fill this pane.</div>
+              </article>
+            </div>
+          </section>
+
+          <section id="view-audit" class="view" hidden data-view-panel="audit">
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Integrity</p>
+                <h2>HMAC-chained audit</h2>
+              </div>
+              <button id="verify-btn" class="btn btn-primary" type="button">Verify chain</button>
+            </div>
+            <p id="audit-banner" class="banner" hidden></p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>When</th>
+                    <th>Event</th>
+                    <th>Status</th>
+                    <th>ms</th>
+                    <th>Entities</th>
+                    <th>Signature</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-body">
+                  <tr>
+                    <td colspan="7" class="muted">Load audit events…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <button id="audit-more" class="btn btn-ghost" type="button" hidden>Load more</button>
+          </section>
+
+          <section id="view-policy" class="view" hidden data-view-panel="policy">
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Active rules</p>
+                <h2>Redaction policy</h2>
+              </div>
+              <button id="save-policy-btn" class="btn btn-primary" type="button">Save new version</button>
+            </div>
+            <p id="policy-banner" class="banner" hidden></p>
+            <p id="policy-meta" class="hint"></p>
+            <div id="policy-form" class="policy-grid"></div>
+            <label class="field field-inline">
+              <span>Unmapped model output</span>
+              <select id="unmapped-select">
+                <option value="redact">redact</option>
+                <option value="allow">allow</option>
+              </select>
+            </label>
+          </section>
+
+          <section id="view-status" class="view" hidden data-view-panel="status">
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Readiness</p>
+                <h2>Process checks</h2>
+              </div>
+              <button id="refresh-status-btn" class="btn btn-ghost" type="button">Refresh</button>
+            </div>
+            <ul id="check-list" class="checks"></ul>
+            <p class="hint">
+              <code>/health/live</code> means the process is up.
+              <code>/health/ready</code> means detector, database, audit, policy, and upstream are loaded.
+            </p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script type="module" src="/ui/app.js"></script>
+  </body>
+</html>
