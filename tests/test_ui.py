@@ -1,8 +1,17 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from medshield.api.routes.ui import WEB_DIR
 from medshield.main import create_app
 from tests.conftest import make_settings
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_vercel_default_entrypoint_assigns_app():
+    text = (ROOT / "src" / "main.py").read_text(encoding="utf-8")
+    assert "app = create_app()" in text
 
 
 def test_console_assets_are_packaged():

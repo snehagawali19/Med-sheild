@@ -34,10 +34,10 @@ dev = [
 testpaths = ["tests"]
 addopts = "-q"
 
-# Hosts that auto-detect FastAPI (Vercel, fastapi CLI) look in ./main.py or
-# ./src/main.py. This app is src/medshield/main.py.
+# Vercel / fastapi CLI only auto-detect ./main.py, ./src/main.py, ./app/main.py.
+# src/main.py re-exports the factory in medshield.main.
 [tool.vercel]
-entrypoint = "src.medshield.main:app"
+entrypoint = "src.main:app"
 
 [tool.fastapi]
 entrypoint = "medshield.main:app"
